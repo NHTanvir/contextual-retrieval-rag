@@ -7,6 +7,7 @@ from pathlib import Path
 
 from .llm import ClaudeLLM
 from .pipeline import ContextualRAG
+from .query import HyDE, MultiQuery
 from .retrieval import get_embedder
 
 SUFFIXES = {".md", ".markdown", ".txt", ".rst"}
@@ -35,6 +36,7 @@ def main(argv: list[str] | None = None) -> int:
         cmd = sub.add_parser(name, help=f"{name} the index")
         cmd.add_argument("query")
         cmd.add_argument("-k", type=int, default=5, help="chunks to retrieve")
+        cmd.add_argument("--expand", choices=["multi", "hyde"], help="LLM query expansion")
     args = parser.parse_args(argv)
     llm = ClaudeLLM(args.model) if args.model else None
 
@@ -48,6 +50,8 @@ def main(argv: list[str] | None = None) -> int:
 
     rag = ContextualRAG.load(args.index_dir, llm)
 
+    if args.expand:
+        rag.query_transform = (MultiQuery if args.expand == "multi" else HyDE)(rag.llm)
     if args.command == "search":
         for n, hit in enumerate(rag.search(args.query, args.k), 1):
             ranks = f"bm25 #{hit.bm25_rank or '-'}, dense #{hit.dense_rank or '-'}"
