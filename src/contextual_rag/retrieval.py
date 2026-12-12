@@ -72,11 +72,30 @@ class HashingEmbedder:
         return out / np.where(norms == 0, 1.0, norms)
 
 
+class FastEmbedEmbedder:
+    """Local ONNX sentence embeddings via fastembed (``pip install "contextual-retrieval-rag[fastembed]"``)."""
+
+    def __init__(self, model: str = "BAAI/bge-small-en-v1.5") -> None:
+        try:
+            from fastembed import TextEmbedding
+        except ImportError as exc:
+            raise ImportError('install the extra: pip install "contextual-retrieval-rag[fastembed]"') from exc
+        self._model = TextEmbedding(model_name=model)
+        self.name = f"fastembed:{model}"
+
+    def embed(self, texts: Sequence[str]) -> np.ndarray:
+        vectors = np.array(list(self._model.embed(list(texts))), dtype=np.float32)
+        norms = np.linalg.norm(vectors, axis=1, keepdims=True)
+        return vectors / np.where(norms == 0, 1.0, norms)
+
+
 def get_embedder(spec: str = "hashing"):
-    """Build an embedder from a spec like ``hashing`` or ``hashing:512``."""
+    """Build an embedder from ``hashing[:dim]`` or ``fastembed[:model]``."""
     kind, _, arg = spec.partition(":")
     if kind == "hashing":
         return HashingEmbedder(int(arg or 1024))
+    if kind == "fastembed":
+        return FastEmbedEmbedder(arg) if arg else FastEmbedEmbedder()
     raise ValueError(f"unknown embedder {spec!r}")
 
 

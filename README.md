@@ -87,6 +87,17 @@ Context generation uses `effort="low"`, answers use `effort="medium"`, and on su
 
 **Which embedding model does it use?** A dependency-free hashing embedder by default. Pass any embedder with an `embed()` method for real semantic embeddings.
 
+## Neural embeddings with fastembed
+
+For semantic recall, install the optional extra and pick a local ONNX model (no GPU or API key needed):
+
+```bash
+pip install "contextual-retrieval-rag[fastembed] @ git+https://github.com/NHTanvir/contextual-retrieval-rag"
+contextual-rag index ./docs --embedder fastembed:BAAI/bge-small-en-v1.5
+```
+
+The embedder name is stored with the index, so `search` and `ask` reload the same model automatically.
+
 ## Limitations
 
 - The default hashing embedder matches words and bigrams, not meaning; plug in a neural embedder for semantic recall.
