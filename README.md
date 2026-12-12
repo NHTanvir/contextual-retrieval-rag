@@ -52,6 +52,15 @@ for hit in answer.sources:
     print(hit.chunk.id, hit.bm25_rank, hit.dense_rank)
 ```
 
+### Reranking
+
+Add `--rerank` to `search` or `ask` and Claude scores the fused candidates (0–10) before the top `k` are kept — the extra step behind the 67% figure above.
+
+```python
+from contextual_rag.rerank import LLMReranker
+rag.reranker = LLMReranker(rag.llm)
+```
+
 Run `contextual-rag index ./docs --no-context` to get plain hybrid search with no API calls.
 
 ## Hybrid search vs. single retrievers
