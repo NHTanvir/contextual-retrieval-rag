@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "contextual-retrieval-rag: Contextual Retrieval RAG in Python with BM25 + vector hybrid search"
+authors:
+  - name: "NHTanvir"
+repository-code: "https://github.com/NHTanvir/contextual-retrieval-rag"
+license: MIT
+version: 0.1.0
+date-released: 2026-12-12
+keywords:
+  - rag
+  - contextual-retrieval
+  - hybrid-search
+  - bm25
+  - reciprocal-rank-fusion
+  - claude
