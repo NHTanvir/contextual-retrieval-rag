@@ -7,6 +7,7 @@ from pathlib import Path
 
 from .llm import ClaudeLLM
 from .pipeline import ContextualRAG
+from .rerank import LLMReranker
 from .retrieval import get_embedder
 
 SUFFIXES = {".md", ".markdown", ".txt", ".rst"}
@@ -34,6 +35,7 @@ def main(argv: list[str] | None = None) -> int:
     for name in ("search", "ask"):
         cmd = sub.add_parser(name, help=f"{name} the index")
         cmd.add_argument("query")
+        cmd.add_argument("--rerank", action="store_true", help="rerank candidates with Claude")
         cmd.add_argument("-k", type=int, default=5, help="chunks to retrieve")
     args = parser.parse_args(argv)
     llm = ClaudeLLM(args.model) if args.model else None
@@ -47,6 +49,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     rag = ContextualRAG.load(args.index_dir, llm)
+    if args.rerank:
+        rag.reranker = LLMReranker(rag.llm)
 
     if args.command == "search":
         for n, hit in enumerate(rag.search(args.query, args.k), 1):
