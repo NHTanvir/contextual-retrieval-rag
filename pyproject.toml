@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "contextual-retrieval-rag"
+version = "0.1.0"
+description = "Contextual Retrieval RAG in Python: Claude-contextualized chunks, BM25 + vector hybrid search with Reciprocal Rank Fusion, cited answers."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "NHTanvir" }]
+keywords = ["rag", "retrieval-augmented-generation", "contextual-retrieval", "hybrid-search", "bm25", "reciprocal-rank-fusion", "claude", "anthropic", "llm"]
+dependencies = ["anthropic>=2.0", "numpy>=1.26"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+contextual-rag = "contextual_rag.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/NHTanvir/contextual-retrieval-rag"
+Issues = "https://github.com/NHTanvir/contextual-retrieval-rag/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/contextual_rag"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
