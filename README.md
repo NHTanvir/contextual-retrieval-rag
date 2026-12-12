@@ -63,6 +63,15 @@ Run `contextual-rag index ./docs --no-context` to get plain hybrid search with n
 | Hybrid (BM25 + vectors + RRF) | strong | strong | none |
 | **Contextual hybrid (this repo)** | strong, with document context | strong, with document context | one cheap Claude call per chunk |
 
+## Query expansion (multi-query and HyDE)
+
+`--expand multi` asks Claude for alternative phrasings and `--expand hyde` writes a hypothetical answer passage ([HyDE, Gao et al. 2022](https://arxiv.org/abs/2212.10496)); every variant is searched with BM25 and vectors, and RRF fuses all rankings.
+
+```python
+from contextual_rag.query import HyDE, MultiQuery
+rag.query_transform = MultiQuery(rag.llm, n=3)
+```
+
 ## Configuration
 
 | Option | Default | Meaning |
